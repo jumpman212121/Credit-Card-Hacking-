@@ -1,0 +1,63 @@
+import re
+from datetime import datetime
+
+def luhn_algorithm(card_number: str) -> bool:
+    """ Validate card number using the Luhn algorithm """
+    card_number = card_number.replace(" ", "")
+    total = 0
+    reverse_digits = card_number[::-1]
+
+    for i, digit in enumerate(reverse_digits):
+        num = int(digit)
+        if i % 2 == 1:
+            num *= 2
+            if num > 9:
+                num -= 9
+        total += num
+
+    return total % 10 == 0
+
+
+def validate_expiration_date(expiration_date: str) -> bool:
+    """ Check if the expiration date is valid and not expired. """
+    if not re.match(r"^(0[1-9]|1[0-2])\/\d{2}$", expiration_date):
+        return False
+    month, year = map(int, expiration_date.split("/"))
+    current_year = datetime.now().year % 100
+    current_month = datetime.now().month
+    if year < current_year or (year == current_year and month < current_month):
+        return False
+    return True
+
+
+def validate_cvv(cvv: str, card_number: str) -> bool:
+    """ Validate CVV length based on card type (e.g., Visa/MasterCard vs. American Express). """
+    card_length = len(card_number.replace(" ", ""))
+    if (card_length == 15 and len(cvv) == 4) or (card_length in [13, 16] and len(cvv) == 3):
+        return re.match(r"^\d+$", cvv) is not None
+    return False
+
+
+def validate_credit_card(card_number: str, expiration_date: str, cvv: str) -> bool:
+    """ Validate credit card details (card number, expiration date, and CVV). """
+    if not luhn_algorithm(card_number):
+        print("Invalid card number.")
+        return False
+    if not validate_expiration_date(expiration_date):
+        print("Invalid or expired date.")
+        return False
+    if not validate_cvv(cvv, card_number):
+        print("Invalid CVV.")
+        return False
+    return True
+
+
+# Example Usage
+card_number = "4111 1111 1111 1111"  # Example Visa card number
+expiration_date = "12/26"
+cvv = "123"
+
+if validate_credit_card(card_number, expiration_date, cvv):
+    print("Credit card is valid.")
+else:
+    print("Credit card is invalid.")
